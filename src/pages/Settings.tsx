@@ -13,6 +13,7 @@ import {
   showTestNotification,
 } from '../lib/notify';
 import { createPin, verifyPin } from '../lib/pin';
+import { formatBytes, getStorageStatus, requestPersistentStorage, type StorageStatus } from '../lib/storage';
 import { validateCycleSetting, validatePeriodSetting } from '../lib/validation';
 import { useData } from '../state/DataContext';
 import { useInstallPrompt } from '../state/install';
@@ -75,7 +76,58 @@ function NumberSetting({ label, hint, value, placeholder, onSave, validate, min,
   );
 }
 
-type PinFlow = { step: 'verify' | 'new' | 'confirm'; purpose: 'set' | 'change' | 'remove'; first?: string } | null;
+/** Shows whether the browser has agreed to keep Luna's data, and lets the user ask. */
+function StorageRow({ demo, dataVersion }: { demo: boolean; dataVersion: number }) {
+  const toast = useToast();
+  const [status, setStatus] = useState<StorageStatus>();
+  const [asking, setAsking] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void getStorageStatus().then((s) => alive && setStatus(s));
+    return () => {
+      alive = false;
+    };
+  }, [dataVersion]);
+
+  const ask = async () => {
+    setAsking(true);
+    const ok = await requestPersistentStorage();
+    setStatus(await getStorageStatus());
+    setAsking(false);
+    toast(ok ? 'Storage protected – your browser will keep Luna’s data' : 'Your browser declined for now. Installing Luna usually allows it.', ok ? 'success' : 'info');
+  };
+
+  if (!status) return null;
+  const usage = status.usage !== undefined && <span className="mt-1 block text-xs opacity-80">Luna is using {formatBytes(status.usage)} on this device.</span>;
+
+  return (
+    <div className="py-3">
+      {!status.supported ? (
+        <Notice tone="warning">This browser can't guarantee it will keep Luna's data. Export backups regularly.</Notice>
+      ) : status.persisted ? (
+        <Notice tone="success" icon="shield">
+          <strong>Storage protected.</strong> Your browser won't clear Luna's data on its own.
+          {usage}
+        </Notice>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <Notice tone="warning" icon="shield">
+            <strong>Storage not yet protected.</strong> If the device runs low on space – or, in Safari, after 7 days without a visit – the browser may delete Luna's data. Installing Luna as an app usually fixes this.
+            {usage}
+          </Notice>
+          <div>
+            <Button variant="soft" size="sm" icon="shield" disabled={asking || demo} onClick={() => void ask()}>
+              {asking ? 'Asking…' : 'Protect my data'}
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+type PinFlow ={ step: 'verify' | 'new' | 'confirm'; purpose: 'set' | 'change' | 'remove'; first?: string } | null;
 
 export function Settings() {
   const data = useData();
@@ -303,6 +355,7 @@ export function Settings() {
           </Section>
 
           <Section icon="download" title="Your data" description="Export a copy, restore a backup, or erase everything.">
+            <StorageRow demo={demo} dataVersion={periods.length + logs.size} />
             <div className="flex flex-wrap gap-2 py-3">
               <Button variant="outline" size="sm" icon="download" onClick={exportBackup}>
                 Backup (JSON)

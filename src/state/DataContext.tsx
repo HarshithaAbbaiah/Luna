@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { requestPersistentStorage } from '../lib/storage';
 import { DEMO_DB, REAL_DB, Repository } from '../db/db';
 import { isDemoMode, setDemoMode } from '../db/mode';
 import { computeStats, currentStatus, findOngoingPeriod, predict, type CurrentStatus, type CycleStats, type Predictions } from '../lib/cycle';
@@ -102,6 +103,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
       .then(() => checkDueReminders(repo))
       .catch((e) => console.warn('Reminder check failed', e));
   }, [ready, demo, repo, predictions, settings.reminders]);
+
+  // Once there's real data worth protecting, ask the browser not to evict it.
+  // Asked once per session; Chrome/Edge/Safari decide silently, Firefox may prompt.
+  const persistAsked = useRef(false);
+  const hasRealData = !demo && (periods.length > 0 || logs.size > 0);
+  useEffect(() => {
+    if (!ready || !hasRealData || persistAsked.current) return;
+    persistAsked.current = true;
+    void requestPersistentStorage();
+  }, [ready, hasRealData]);
 
   useEffect(() => {
     if (demo) return;
