@@ -37,7 +37,10 @@ The service worker (offline support, install prompt and background reminders) is
 - **Desktop (Chrome or Edge):** click the install icon in the address bar, or use Settings → *Install app*.
 - **iPhone (Safari):** tap Share → *Add to Home Screen*.
 
-The build uses relative paths, so it works from any sub-path (for example `https://<user>.github.io/luna/`).
+The build uses relative paths, so it works from any sub-path.
+
+### Deploying to GitHub Pages
+`.github/workflows/deploy.yml` tests, builds and publishes the app every time `main` is pushed. It can also be run by hand from the **Actions** tab. Before the first deploy, set **Settings → Pages → Source** to **GitHub Actions** (a one-time step). The site is then served at `https://<user>.github.io/<repo>/`, over HTTPS, which the PWA needs.
 
 ## How estimates work
 
