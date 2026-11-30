@@ -8,7 +8,7 @@ import { useToast } from '../components/Toast';
 import { Button, Card, EstimateTag, Notice, cx } from '../components/ui';
 import { PHASE_INFO, estimatedPeriodLength } from '../lib/cycle';
 import { daysBetween, formatDate, formatLong } from '../lib/dates';
-import { FLOW_LABELS, MOOD_EMOJI, MOOD_LABELS, SYMPTOM_LABELS } from '../lib/types';
+import { FLOW_LABELS, MOOD_ICON, MOOD_LABELS, SYMPTOM_LABELS } from '../lib/types';
 import { ValidationError, useData } from '../state/DataContext';
 import { href, navigate } from '../state/router';
 
@@ -257,8 +257,8 @@ export function Home() {
               <div className="mt-3 flex flex-wrap gap-1.5 text-sm">
                 {todayLog.flow && <span className="rounded-full bg-rose-100 px-3 py-1 text-rose-700">{FLOW_LABELS[todayLog.flow]} flow</span>}
                 {todayLog.moods.map((m) => (
-                  <span key={m} className="rounded-full bg-lavender-100 px-3 py-1 text-lavender-600">
-                    {MOOD_EMOJI[m]} {MOOD_LABELS[m]}
+                  <span key={m} className="inline-flex items-center gap-1.5 rounded-full bg-lavender-100 px-3 py-1 text-lavender-600">
+                    <Icon name={MOOD_ICON[m]} size={16} /> {MOOD_LABELS[m]}
                   </span>
                 ))}
                 {todayLog.symptoms.map((s) => (

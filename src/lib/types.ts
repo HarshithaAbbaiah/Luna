@@ -43,13 +43,14 @@ export const MOOD_LABELS: Record<Mood, string> = {
   irritated: 'Irritated',
 };
 
-export const MOOD_EMOJI: Record<Mood, string> = {
-  happy: '😊',
-  calm: '😌',
-  sad: '😔',
-  anxious: '😟',
-  irritated: '😤',
-};
+/** Icon name (see components/Icon.tsx) for each mood. */
+export const MOOD_ICON = {
+  happy: 'moodHappy',
+  calm: 'moodCalm',
+  sad: 'moodSad',
+  anxious: 'moodAnxious',
+  irritated: 'moodIrritated',
+} as const satisfies Record<Mood, string>;
 
 /** A recorded period. `end` is undefined while the period is ongoing (or the end wasn't recorded). */
 export interface PeriodEntry {

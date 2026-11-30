@@ -1,4 +1,5 @@
 import { daysBetween, type ISODate } from '../lib/dates';
+import { Icon } from './Icon';
 import type { Phase } from '../lib/cycle';
 
 /**
@@ -81,7 +82,7 @@ export function CycleRing({
             <span className="font-display text-7xl leading-none font-semibold text-ink">{cycleDay}</span>
           </>
         ) : (
-          <span className="font-display text-5xl text-rose-400">☾</span>
+          <Icon name="moon" size={44} className="text-rose-400" />
         )}
         <span className="mt-2 max-w-[160px] text-[15px] font-medium text-ink-soft">{label}</span>
         {sublabel && <span className="mt-0.5 text-xs text-muted">{sublabel}</span>}

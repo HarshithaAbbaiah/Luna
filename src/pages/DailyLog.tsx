@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '../components/AppShell';
+import { Icon } from '../components/Icon';
 import { useToast } from '../components/Toast';
 import { Button, Card, Chip, ConfirmDialog, IconButton, Notice, RatingScale, cx } from '../components/ui';
 import { findOngoingPeriod } from '../lib/cycle';
@@ -8,7 +9,7 @@ import {
   FLOWS,
   FLOW_LABELS,
   MOODS,
-  MOOD_EMOJI,
+  MOOD_ICON,
   MOOD_LABELS,
   SYMPTOMS,
   SYMPTOM_LABELS,
@@ -170,7 +171,7 @@ export function DailyLog({ date: routeDate }: { date?: string }) {
           <div className="flex flex-wrap gap-2">
             {MOODS.map((m: Mood) => (
               <Chip key={m} tone="lavender" selected={draft.moods.includes(m)} onClick={() => set({ moods: toggle(draft.moods, m) })}>
-                <span aria-hidden="true">{MOOD_EMOJI[m]}</span> {MOOD_LABELS[m]}
+                <Icon name={MOOD_ICON[m]} size={18} /> {MOOD_LABELS[m]}
               </Chip>
             ))}
           </div>

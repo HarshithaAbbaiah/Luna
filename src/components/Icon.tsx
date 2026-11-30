@@ -48,6 +48,37 @@ const paths = {
   backspace: <path d="M9 5.5h10.5v13H9L3.5 12 9 5.5ZM12 9.5l5 5M17 9.5l-5 5" />,
   shield: <path d="M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6l-7-2.5Z" />,
   install: <path d="M12 3.5v10m0 0-4-4m4 4 4-4M5 14.5v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" />,
+  // Mood faces – same line style as the rest of the set.
+  moodHappy: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9 10h.01M15 10h.01M8.5 13.5a4 4 0 0 0 7 0" />
+    </>
+  ),
+  moodCalm: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M8 10.5q1-1 2 0M14 10.5q1-1 2 0M9.5 14.5q2.5 1.5 5 0" />
+    </>
+  ),
+  moodSad: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9 10h.01M15 10h.01M8.8 16a4 4 0 0 1 6.4 0" />
+    </>
+  ),
+  moodAnxious: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M8.5 8.5l2 .8M15.5 8.5l-2 .8M9.5 11.5h.01M14.5 11.5h.01M8.5 15.5q1.2-1 2.3 0t2.4 0t2.3 0" />
+    </>
+  ),
+  moodIrritated: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M8 8.5l2.5 1.2M16 8.5l-2.5 1.2M9.5 11.5h.01M14.5 11.5h.01M9 15.5h6" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof paths;

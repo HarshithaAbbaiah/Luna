@@ -5,7 +5,8 @@ import { Button, Card, EmptyState, EstimateTag, Segmented, SectionTitle, cx } fr
 import { MAX_CYCLE_LENGTH, MIN_CYCLE_LENGTH, type Regularity } from '../lib/cycle';
 import { formatDate, formatMonthYear } from '../lib/dates';
 import { monthlyStats, moodFrequency, recentLogs, symptomFrequency } from '../lib/insights';
-import { MOOD_EMOJI, MOOD_LABELS, SYMPTOM_LABELS } from '../lib/types';
+import { MOOD_ICON, MOOD_LABELS, SYMPTOM_LABELS } from '../lib/types';
+import { Icon } from '../components/Icon';
 import { useData } from '../state/DataContext';
 import { navigate } from '../state/router';
 
@@ -65,7 +66,7 @@ export function Insights() {
   const months = useMemo(() => monthlyStats(periods, allLogs, today, 6), [periods, allLogs, today]);
   const last90 = useMemo(() => recentLogs(allLogs, today, 90), [allLogs, today]);
   const symptoms = useMemo(() => symptomFrequency(last90).map((s) => ({ name: SYMPTOM_LABELS[s.symptom], count: s.count })), [last90]);
-  const moods = useMemo(() => moodFrequency(last90).map((m) => ({ name: `${MOOD_EMOJI[m.mood]} ${MOOD_LABELS[m.mood]}`, count: m.count })), [last90]);
+  const moods = useMemo(() => moodFrequency(last90).map((m) => ({ name: MOOD_LABELS[m.mood], count: m.count })), [last90]);
   const reg = REGULARITY[stats.regularity];
 
   if (periods.length === 0) {
@@ -270,7 +271,15 @@ export function Insights() {
                   <td className="px-1 py-2.5 text-right tabular-nums">{m.avgEnergy ? `${m.avgEnergy}/5` : '—'}</td>
                   <td className="px-1 py-2.5 text-right tabular-nums">{m.avgSleep ? `${m.avgSleep}/5` : '—'}</td>
                   <td className="px-1 py-2.5">{m.topSymptom ? SYMPTOM_LABELS[m.topSymptom] : '—'}</td>
-                  <td className="px-1 py-2.5">{m.topMood ? `${MOOD_EMOJI[m.topMood]} ${MOOD_LABELS[m.topMood]}` : '—'}</td>
+                  <td className="px-1 py-2.5">
+                    {m.topMood ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Icon name={MOOD_ICON[m.topMood]} size={16} className="text-lavender-600" /> {MOOD_LABELS[m.topMood]}
+                      </span>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
