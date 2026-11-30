@@ -13,6 +13,7 @@ import {
   showTestNotification,
 } from '../lib/notify';
 import { createPin, verifyPin } from '../lib/pin';
+import { BACKUP_INTERVAL_OPTIONS, backupIntervalLabel, daysSinceBackup } from '../lib/backup';
 import { formatBytes, getStorageStatus, requestPersistentStorage, type StorageStatus } from '../lib/storage';
 import { validateCycleSetting, validatePeriodSetting } from '../lib/validation';
 import { useData } from '../state/DataContext';
@@ -131,7 +132,7 @@ type PinFlow ={ step: 'verify' | 'new' | 'confirm'; purpose: 'set' | 'change' | 
 
 export function Settings() {
   const data = useData();
-  const { settings, updateSettings, stats, demo, enterDemo, exitDemo, exportJSON, importJSON, deleteAllData, periods, logs } = data;
+  const { settings, updateSettings, stats, demo, enterDemo, exitDemo, backupNow, importJSON, deleteAllData, periods, logs } = data;
   const toast = useToast();
   const { canInstall, installed, install } = useInstallPrompt();
   const [permission, setPermission] = useState(notificationPermission);
@@ -196,11 +197,8 @@ export function Settings() {
     setPinKey((k) => k + 1);
   };
 
-  const exportBackup = () => {
-    const stamp = todayISO();
-    downloadFile(`luna-backup-${stamp}.json`, JSON.stringify(exportJSON(), null, 2), 'application/json');
-    toast('Backup downloaded');
-  };
+  const exportBackup = () => void safe(backupNow, 'Backup downloaded – keep it somewhere private');
+  const lastBackupDays = daysSinceBackup(settings.backup, Date.now());
   const exportCSV = () => {
     const stamp = todayISO();
     downloadFile(`luna-periods-${stamp}.csv`, periodsToCSV(periods), 'text/csv;charset=utf-8');
@@ -369,6 +367,32 @@ export function Settings() {
               <input ref={fileInput} type="file" accept="application/json,.json" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
             </div>
             <p className="pb-3 text-xs text-muted">Exported files are saved to your device only. Keep them somewhere private – they contain your health information.</p>
+            {!demo && (
+              <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div>
+                  <p className="text-[15px] font-medium">Backup reminders</p>
+                  <p className="text-sm text-muted">
+                    {settings.backup.lastAt === undefined
+                      ? 'You haven’t made a backup yet.'
+                      : `Last backup: ${new Date(settings.backup.lastAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} (${
+                          lastBackupDays === 0 ? 'today' : lastBackupDays === 1 ? 'yesterday' : `${lastBackupDays} days ago`
+                        })`}
+                  </p>
+                </div>
+                <select
+                  aria-label="How often to remind you to back up"
+                  className="input max-w-44"
+                  value={settings.backup.reminderDays}
+                  onChange={(e) => void safe(() => updateSettings({ backup: { ...settings.backup, reminderDays: Number(e.target.value) } }), 'Saved')}
+                >
+                  {BACKUP_INTERVAL_OPTIONS.map((d) => (
+                    <option key={d} value={d}>
+                      {backupIntervalLabel(d)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="py-3">
               <Button variant="danger" size="sm" icon="trash" onClick={() => setConfirmDelete(true)}>
                 Delete all data

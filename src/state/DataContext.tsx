@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { requestPersistentStorage } from '../lib/storage';
+import { DAY_MS, SNOOZE_DAYS, isBackupDue } from '../lib/backup';
+import { downloadFile } from '../lib/exportData';
 import { DEMO_DB, REAL_DB, Repository } from '../db/db';
 import { isDemoMode, setDemoMode } from '../db/mode';
 import { computeStats, currentStatus, findOngoingPeriod, predict, type CurrentStatus, type CycleStats, type Predictions } from '../lib/cycle';
@@ -36,6 +38,12 @@ interface DataContextValue {
   exportJSON(): ExportFile;
   importJSON(raw: string): Promise<{ periods: number; logs: number }>;
   deleteAllData(): Promise<void>;
+  /** True when a backup reminder should be shown (never in demo mode). */
+  backupDue: boolean;
+  /** Download a JSON backup and record it. */
+  backupNow(): Promise<void>;
+  /** Hide the backup reminder for a few days. */
+  snoozeBackup(): Promise<void>;
 }
 
 const Ctx = createContext<DataContextValue | null>(null);
@@ -69,12 +77,44 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [logs, setLogs] = useState<Map<ISODate, DailyLog>>(new Map());
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const today = useToday();
+  // Latest settings, so back-to-back updates (e.g. save + backup bookkeeping) never overwrite each other.
+  const settingsRef = useRef<Settings>(DEFAULT_SETTINGS);
+
+  const updateSettings = useCallback(
+    async (patch: Partial<Settings>) => {
+      const cur = settingsRef.current;
+      const next: Settings = {
+        ...cur,
+        ...patch,
+        reminders: { ...cur.reminders, ...patch.reminders },
+        backup: { ...cur.backup, ...patch.backup },
+      };
+      if ('pin' in patch && patch.pin === undefined) delete next.pin;
+      settingsRef.current = next;
+      await repo.saveSettings(next);
+      setSettings(next);
+    },
+    [repo],
+  );
+
+  /** Record that real data changed, for backup reminders. Writes only when the flag flips. */
+  const markChanged = useCallback(async () => {
+    if (demo) return;
+    const b = settingsRef.current.backup;
+    if (b.changed && b.startedAt !== undefined) return;
+    try {
+      await updateSettings({ backup: { ...b, changed: true, startedAt: b.startedAt ?? Date.now() } });
+    } catch (e) {
+      console.warn('Could not record change for backup reminder', e);
+    }
+  }, [demo, updateSettings]);
 
   const reload = useCallback(async () => {
     try {
       const [p, l, s] = await Promise.all([repo.getPeriods(), repo.getLogs(), repo.getSettings()]);
       setPeriods(p);
       setLogs(new Map(l.map((x) => [x.date, x])));
+      settingsRef.current = s;
       setSettings(s);
       setLoadError(undefined);
     } catch (e) {
@@ -114,6 +154,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
     void requestPersistentStorage();
   }, [ready, hasRealData]);
 
+  // Data saved before backup reminders existed: start the clock now.
+  useEffect(() => {
+    if (ready && hasRealData && settings.backup.startedAt === undefined) void markChanged();
+  }, [ready, hasRealData, settings.backup.startedAt, markChanged]);
+
   useEffect(() => {
     if (demo) return;
     const onVisible = () => document.visibilityState === 'visible' && void checkDueReminders(repo).catch(() => {});
@@ -129,17 +174,19 @@ export function DataProvider({ children }: { children: ReactNode }) {
       const entry: PeriodEntry = { id: input.id ?? crypto.randomUUID(), start: input.start, ...(end ? { end } : {}) };
       await repo.putPeriod(entry);
       setPeriods((prev) => [...prev.filter((p) => p.id !== entry.id), entry].sort((a, b) => a.start.localeCompare(b.start)));
+      void markChanged();
       return result.warning;
     },
-    [periods, repo, today],
+    [periods, repo, today, markChanged],
   );
 
   const deletePeriod = useCallback(
     async (id: string) => {
       await repo.deletePeriod(id);
       setPeriods((prev) => prev.filter((p) => p.id !== id));
+      void markChanged();
     },
-    [repo],
+    [repo, markChanged],
   );
 
   const startPeriodToday = useCallback(() => savePeriod({ start: today }), [savePeriod, today]);
@@ -164,12 +211,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
           m.delete(clean.date);
           return m;
         });
+        void markChanged();
         return;
       }
       await repo.putLog(clean);
       setLogs((prev) => new Map(prev).set(clean.date, clean));
+      void markChanged();
     },
-    [repo, today],
+    [repo, today, markChanged],
   );
 
   const deleteLog = useCallback(
@@ -180,18 +229,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
         m.delete(date);
         return m;
       });
+      void markChanged();
     },
-    [repo],
-  );
-
-  const updateSettings = useCallback(
-    async (patch: Partial<Settings>) => {
-      const next: Settings = { ...settings, ...patch, reminders: { ...settings.reminders, ...patch.reminders } };
-      if ('pin' in patch && patch.pin === undefined) delete next.pin;
-      await repo.saveSettings(next);
-      setSettings(next);
-    },
-    [repo, settings],
+    [repo, markChanged],
   );
 
   const enterDemo = useCallback(async () => {
@@ -209,8 +249,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const exportJSON = useCallback((): ExportFile => {
-    const { pin: _pin, ...rest } = settings;
+    // PIN and backup bookkeeping are device-specific and never leave the device.
+    const { pin: _pin, backup: _backup, ...rest } = settings;
     void _pin;
+    void _backup;
     return {
       app: 'luna',
       version: 1,
@@ -225,13 +267,38 @@ export function DataProvider({ children }: { children: ReactNode }) {
     async (raw: string) => {
       const data = parseImport(raw, today);
       // Keep the current PIN, if any – an import must not lock the user out or remove their lock.
-      const merged: Settings = { ...data.settings, pin: settings.pin, autoLockMinutes: settings.autoLockMinutes };
+      const cur = settingsRef.current;
+      // The data just came from a backup file, so it counts as backed up (no reminder until it changes).
+      const merged: Settings = {
+        ...data.settings,
+        pin: cur.pin,
+        autoLockMinutes: cur.autoLockMinutes,
+        backup: { ...cur.backup, changed: false, startedAt: cur.backup.startedAt ?? Date.now(), snoozedUntil: undefined },
+      };
       if (!merged.pin) delete merged.pin;
       await repo.replaceAll(data.periods, data.logs, merged);
       await reload();
       return { periods: data.periods.length, logs: data.logs.length };
     },
-    [repo, reload, settings.pin, settings.autoLockMinutes, today],
+    [repo, reload, today],
+  );
+
+  const backupDue = useMemo(
+    () => ready && !demo && isBackupDue(settings.backup, Date.now()),
+    // `today` is a dependency so this re-evaluates at least daily while the app stays open.
+    [ready, demo, settings.backup, today],
+  );
+
+  const backupNow = useCallback(async () => {
+    const stamp = todayISO();
+    downloadFile(`luna-backup-${stamp}.json`, JSON.stringify(exportJSON(), null, 2), 'application/json');
+    if (demo) return;
+    await updateSettings({ backup: { ...settingsRef.current.backup, lastAt: Date.now(), changed: false, snoozedUntil: undefined } });
+  }, [demo, exportJSON, updateSettings]);
+
+  const snoozeBackup = useCallback(
+    () => updateSettings({ backup: { ...settingsRef.current.backup, snoozedUntil: Date.now() + SNOOZE_DAYS * DAY_MS } }),
+    [updateSettings],
   );
 
   const deleteAllData = useCallback(async () => {
@@ -273,6 +340,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
     exportJSON,
     importJSON,
     deleteAllData,
+    backupDue,
+    backupNow,
+    snoozeBackup,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

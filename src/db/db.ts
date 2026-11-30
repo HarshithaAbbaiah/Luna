@@ -8,6 +8,7 @@ import { openDB, deleteDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { DailyLog, PeriodEntry, Settings } from '../lib/types';
 import { DEFAULT_SETTINGS } from '../lib/types';
 import type { ReminderSchedule } from '../lib/reminders';
+import { sanitizeBackup } from '../lib/backup';
 
 export const REAL_DB = 'luna';
 export const DEMO_DB = 'luna-demo';
@@ -90,7 +91,7 @@ export class Repository {
 
   async getSettings(): Promise<Settings> {
     const s = (await (await this.db()).get('meta', 'settings')) as Settings | undefined;
-    return { ...DEFAULT_SETTINGS, ...s, reminders: { ...DEFAULT_SETTINGS.reminders, ...s?.reminders } };
+    return { ...DEFAULT_SETTINGS, ...s, reminders: { ...DEFAULT_SETTINGS.reminders, ...s?.reminders }, backup: sanitizeBackup(s?.backup) };
   }
 
   async saveSettings(s: Settings): Promise<void> {

@@ -1,4 +1,5 @@
 import type { ISODate } from './dates';
+import { DEFAULT_BACKUP, type BackupState } from './backup';
 
 export const FLOWS = ['spotting', 'light', 'medium', 'heavy'] as const;
 export type Flow = (typeof FLOWS)[number];
@@ -104,6 +105,8 @@ export interface Settings {
   pin?: PinSettings;
   /** Auto-lock after this many minutes in the background (0 = only on launch). */
   autoLockMinutes: number;
+  /** Backup reminder state – device-specific, never taken from an imported file. */
+  backup: BackupState;
   onboarded: boolean;
 }
 
@@ -121,5 +124,6 @@ export const DEFAULT_SETTINGS: Settings = {
     discreet: false,
   },
   autoLockMinutes: 1,
+  backup: DEFAULT_BACKUP,
   onboarded: false,
 };

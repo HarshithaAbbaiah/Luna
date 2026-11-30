@@ -106,7 +106,7 @@ export interface ExportFile {
   exportedAt: string;
   periods: PeriodEntry[];
   logs: DailyLog[];
-  settings: Omit<Settings, 'pin'>;
+  settings: Omit<Settings, 'pin' | 'backup'>;
 }
 
 /** Validate an imported backup. Returns cleaned data or throws a user-readable error. */

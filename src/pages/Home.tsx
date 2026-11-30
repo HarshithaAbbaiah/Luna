@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PageHeader } from '../components/AppShell';
+import { BackupReminder } from '../components/BackupReminder';
 import { CycleRing } from '../components/CycleRing';
 import { Icon, type IconName } from '../components/Icon';
 import { PeriodEditor } from '../components/PeriodEditor';
@@ -108,6 +109,7 @@ export function Home() {
   return (
     <>
       <PageHeader title={`${greeting()}.`} subtitle={formatLong(today)} />
+      <BackupReminder />
       <div className="grid gap-5 lg:grid-cols-[1.05fr_1fr]">
         <Card className="animate-fade-up flex flex-col items-center gap-5 !p-6 sm:!p-8">
           <CycleRing
