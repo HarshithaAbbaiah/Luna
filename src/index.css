@@ -1,41 +1,48 @@
 @import 'tailwindcss';
 
 @theme {
+  /* "Clean Minimal" theme: white, one deep-rose accent, sans-serif only, flat bordered cards. */
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-display: var(--font-sans);
 
-  --color-cream: #f8f1ea;
-  --color-cream-deep: #f1e6db;
-  --color-surface: #fffaf6;
-  --color-ink: #3b2a2d;
-  --color-ink-soft: #6e5a5e;
-  --color-muted: #8f7a7e;
-  --color-line: #eadcd2;
+  /* Neutrals ("cream" names kept for compatibility: they are now white / light grey). */
+  --color-cream: #ffffff;
+  --color-cream-deep: #f4f3f4;
+  --color-surface: #ffffff;
+  --color-ink: #1f1a1c;
+  --color-ink-soft: #4a4346;
+  --color-muted: #6f686b;
+  --color-line: #e6e3e4;
 
-  --color-rose-50: #fbf0f0;
-  --color-rose-100: #f6dfe1;
-  --color-rose-200: #eec4c9;
-  --color-rose-300: #dfa0a9;
-  --color-rose-400: #cc7f8b;
-  --color-rose-500: #b46472;
-  --color-rose-600: #9a4f5d;
-  --color-rose-700: #7d3f4b;
+  /* The single brand accent: deep rose. */
+  --color-rose-50: #fdf2f6;
+  --color-rose-100: #fbe4ec;
+  --color-rose-200: #f6c4d5;
+  --color-rose-300: #ee97b4;
+  --color-rose-400: #d94a7e;
+  --color-rose-500: #c2185b;
+  --color-rose-600: #ad1457;
+  --color-rose-700: #880e4f;
 
-  --color-lavender-50: #f5f1fa;
-  --color-lavender-100: #ebe4f5;
-  --color-lavender-200: #d8cceb;
-  --color-lavender-300: #bba9da;
-  --color-lavender-500: #8a73b8;
-  --color-lavender-600: #6f5a9a;
+  /* Secondary data colour for estimates (fertile window / ovulation): indigo.
+     ("lavender" names kept for compatibility.) */
+  --color-lavender-50: #f4f4fc;
+  --color-lavender-100: #e8e9fa;
+  --color-lavender-200: #cfd1f3;
+  --color-lavender-300: #a9ace6;
+  --color-lavender-500: #5b5fc7;
+  --color-lavender-600: #4a4db0;
 
-  --color-sage-100: #e4ece3;
-  --color-sage-600: #5b7a5c;
-  --color-amber-100: #f7ead3;
-  --color-amber-700: #8a5a1c;
+  --color-sage-100: #e7f3ea;
+  --color-sage-600: #2e7d4f;
+  --color-amber-100: #fdf3e1;
+  --color-amber-700: #8a5a00;
+  --color-danger: #b3261e;
+  --color-danger-dark: #8c1d18;
 
-  --radius-card: 1.5rem;
-  --shadow-soft: 0 1px 2px rgb(59 42 45 / 0.04), 0 8px 24px -12px rgb(59 42 45 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(59 42 45 / 0.05), 0 16px 40px -16px rgb(59 42 45 / 0.22);
+  --radius-card: 0.875rem;
+  --shadow-soft: none;
+  --shadow-lift: 0 1px 2px rgb(31 26 28 / 0.06), 0 8px 24px -8px rgb(31 26 28 / 0.18);
 
   --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.3s ease-out both;
@@ -72,9 +79,7 @@
     min-height: 100dvh;
   }
   h1, h2, h3 {
-    @apply font-display;
-    font-variation-settings: 'SOFT' 100, 'WONK' 0;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
   :focus-visible {
     outline: 2px solid var(--color-rose-500);
@@ -91,17 +96,17 @@
 
 @layer components {
   .card {
-    @apply bg-surface rounded-[var(--radius-card)] border border-line/70 shadow-[var(--shadow-soft)];
+    @apply bg-surface rounded-[var(--radius-card)] border border-line;
   }
   .label-eyebrow {
     @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-muted;
   }
   .input {
-    @apply w-full rounded-xl border border-line bg-white/70 px-3.5 py-2.5 text-ink placeholder:text-muted/70
-      transition-colors focus:border-rose-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-200;
+    @apply w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-ink placeholder:text-muted
+      transition-colors focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-100;
   }
   .estimate-tag {
-    @apply inline-flex items-center rounded-full bg-lavender-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-lavender-600;
+    @apply inline-flex items-center rounded-md bg-cream-deep px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-soft;
   }
 }
 

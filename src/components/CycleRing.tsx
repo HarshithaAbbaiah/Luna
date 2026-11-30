@@ -44,28 +44,29 @@ export function CycleRing({
   const angle = total && cycleDay ? ((cycleDay - 0.5) / total) * 2 * Math.PI : 0;
   const dot = { x: size / 2 + r * Math.sin(angle), y: size / 2 - r * Math.cos(angle) };
 
-  const glow: Record<Phase, string> = {
-    menstrual: 'from-rose-200/80 to-rose-50',
-    follicular: 'from-rose-100 to-cream',
-    fertile: 'from-lavender-200/80 to-lavender-50',
-    ovulation: 'from-lavender-200 to-lavender-50',
-    luteal: 'from-[#f1e3d6] to-cream',
-    late: 'from-rose-100 to-cream',
-    unknown: 'from-cream-deep to-cream',
-    none: 'from-cream-deep to-cream',
+  // Flat, very light phase tint behind the numbers (no gradients in the minimal theme).
+  const tint: Record<Phase, string> = {
+    menstrual: 'bg-rose-50',
+    follicular: 'bg-cream-deep/60',
+    fertile: 'bg-lavender-50',
+    ovulation: 'bg-lavender-50',
+    luteal: 'bg-cream-deep/60',
+    late: 'bg-rose-50',
+    unknown: 'bg-cream-deep/60',
+    none: 'bg-cream-deep/60',
   };
 
   return (
     <div className="relative mx-auto aspect-square w-full max-w-[260px]">
-      <div className={`absolute inset-6 rounded-full bg-gradient-to-b ${glow[phase]} transition-colors duration-700`} />
+      <div className={`absolute inset-6 rounded-full ${tint[phase]} transition-colors duration-500`} />
       <svg viewBox={`0 0 ${size} ${size}`} className="relative h-full w-full" role="img" aria-label={`${label}${sublabel ? `, ${sublabel}` : ''}`}>
         <g transform={`rotate(-90 ${size / 2} ${size / 2})`}>
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-line)" strokeWidth="10" />
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-cream-deep)" strokeWidth="10" />
           {fertileArc && (
-            <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-lavender-300)" strokeWidth="10" strokeLinecap="round" strokeDasharray={fertileArc.dash} strokeDashoffset={fertileArc.offset} />
+            <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-lavender-500)" strokeWidth="10" strokeLinecap="round" strokeDasharray={fertileArc.dash} strokeDashoffset={fertileArc.offset} />
           )}
           {periodArc && (
-            <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-rose-400)" strokeWidth="10" strokeLinecap="round" strokeDasharray={periodArc.dash} strokeDashoffset={periodArc.offset} />
+            <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-rose-500)" strokeWidth="10" strokeLinecap="round" strokeDasharray={periodArc.dash} strokeDashoffset={periodArc.offset} />
           )}
         </g>
         {total && cycleDay && (
@@ -79,7 +80,7 @@ export function CycleRing({
         {cycleDay ? (
           <>
             <span className="label-eyebrow">Cycle day</span>
-            <span className="font-display text-7xl leading-none font-semibold text-ink">{cycleDay}</span>
+            <span className="text-7xl leading-none font-semibold tracking-tight text-ink tabular-nums">{cycleDay}</span>
           </>
         ) : (
           <Icon name="moon" size={44} className="text-rose-400" />

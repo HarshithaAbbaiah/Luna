@@ -15,10 +15,10 @@ const NAV: { route: Route; label: string; icon: IconName }[] = [
 function Logo() {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-rose-300 to-lavender-300 text-white shadow-sm">
-        <Icon name="moon" size={18} />
+      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500 text-white">
+        <Icon name="moon" size={17} />
       </span>
-      <span className="font-display text-2xl font-semibold tracking-tight text-ink">Luna</span>
+      <span className="text-xl font-semibold tracking-tight text-ink">Luna</span>
     </div>
   );
 }
@@ -28,7 +28,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
   return (
     <div className="min-h-dvh lg:flex">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-line/70 px-5 py-7 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line px-4 py-6 lg:flex">
         <Logo />
         <nav aria-label="Main" className="mt-10 flex flex-col gap-1">
           {NAV.map((n) => {
@@ -39,8 +39,8 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
                 href={href(n.route)}
                 aria-current={active ? 'page' : undefined}
                 className={cx(
-                  'flex items-center gap-3 rounded-2xl px-4 py-3 text-[15px] font-medium transition-colors',
-                  active ? 'bg-rose-100 text-rose-700' : 'text-ink-soft hover:bg-cream-deep',
+                  'flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-[15px] font-medium transition-colors',
+                  active ? 'bg-rose-50 text-rose-600' : 'text-ink-soft hover:bg-cream-deep',
                 )}
               >
                 <Icon name={n.icon} />
@@ -49,7 +49,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
             );
           })}
         </nav>
-        <div className="mt-auto rounded-2xl bg-lavender-50 p-4 text-xs leading-relaxed text-lavender-600">
+        <div className="mt-auto rounded-lg border border-line p-4 text-xs leading-relaxed text-muted">
           <Icon name="shield" size={16} className="mb-1.5" />
           Your data is stored only on this device. Nothing is uploaded.
         </div>
@@ -57,7 +57,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
 
       <div className="min-w-0 flex-1">
         {demo && (
-          <div className="sticky top-0 z-30 flex items-center justify-center gap-3 bg-lavender-600 px-4 py-2 text-sm text-white">
+          <div className="sticky top-0 z-30 flex items-center justify-center gap-3 bg-ink px-4 py-2 text-sm text-white">
             <span>
               <strong>Demo mode</strong> · sample data only
             </span>
@@ -75,7 +75,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
       {/* Mobile / tablet bottom nav */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line/70 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
       >
         <div className="mx-auto grid max-w-xl grid-cols-5">
           {NAV.map((n) => {
@@ -87,7 +87,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
                 aria-current={active ? 'page' : undefined}
                 className={cx('flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors', active ? 'text-rose-600' : 'text-muted')}
               >
-                <span className={cx('flex h-8 w-14 items-center justify-center rounded-full transition-colors', active && 'bg-rose-100')}>
+                <span className={cx('flex h-8 w-14 items-center justify-center rounded-lg transition-colors', active && 'bg-rose-50')}>
                   <Icon name={n.icon} size={21} />
                 </span>
                 {n.label}
@@ -104,7 +104,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-[1.9rem] leading-tight font-semibold text-ink sm:text-4xl">{title}</h1>
+        <h1 className="text-2xl leading-tight font-semibold text-ink sm:text-3xl">{title}</h1>
         {subtitle && <p className="mt-1 text-[15px] text-muted">{subtitle}</p>}
       </div>
       {action}

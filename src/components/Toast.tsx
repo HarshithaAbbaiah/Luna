@@ -29,10 +29,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             role={t.tone === 'error' ? 'alert' : 'status'}
             className={cx(
-              'animate-fade-up pointer-events-auto max-w-md rounded-2xl px-4 py-3 text-sm font-medium shadow-[var(--shadow-lift)]',
-              t.tone === 'success' && 'bg-ink text-cream',
-              t.tone === 'info' && 'bg-lavender-600 text-white',
-              t.tone === 'error' && 'bg-[#a3383f] text-white',
+              'animate-fade-up pointer-events-auto max-w-md rounded-lg px-4 py-3 text-sm font-medium shadow-[var(--shadow-lift)]',
+              t.tone === 'success' && 'bg-ink text-white',
+              t.tone === 'info' && 'bg-ink-soft text-white',
+              t.tone === 'error' && 'bg-danger text-white',
             )}
           >
             {t.message}

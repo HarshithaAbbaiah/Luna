@@ -7,12 +7,12 @@ export { cx };
 type Variant = 'primary' | 'soft' | 'ghost' | 'outline' | 'danger' | 'lavender';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-rose-600 text-white shadow-[0_6px_16px_-8px_rgb(154_79_93/0.8)] hover:bg-rose-700 active:scale-[0.98]',
-  soft: 'bg-rose-100 text-rose-700 hover:bg-rose-200/70 active:scale-[0.98]',
-  lavender: 'bg-lavender-100 text-lavender-600 hover:bg-lavender-200/70 active:scale-[0.98]',
-  ghost: 'text-ink-soft hover:bg-cream-deep/70',
-  outline: 'border border-line bg-surface text-ink hover:border-rose-300 hover:bg-rose-50 active:scale-[0.98]',
-  danger: 'bg-[#a3383f] text-white hover:bg-[#8a2e34] active:scale-[0.98]',
+  primary: 'bg-rose-500 text-white hover:bg-rose-600 active:bg-rose-700',
+  soft: 'bg-rose-50 text-rose-700 hover:bg-rose-100',
+  lavender: 'border border-line bg-surface text-ink hover:bg-cream-deep',
+  ghost: 'text-ink-soft hover:bg-cream-deep',
+  outline: 'border border-line bg-surface text-ink hover:bg-cream-deep',
+  danger: 'bg-danger text-white hover:bg-danger-dark',
 };
 
 export function Button({
@@ -27,10 +27,10 @@ export function Button({
     <button
       type="button"
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-200 disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50',
         size === 'sm' && 'h-9 px-3.5 text-sm',
         size === 'md' && 'h-11 px-5 text-[15px]',
-        size === 'lg' && 'h-14 px-7 text-base',
+        size === 'lg' && 'h-12 px-6 text-base',
         variants[variant],
         className,
       )}
@@ -103,12 +103,12 @@ export function Chip({ selected, onClick, children, tone = 'rose' }: { selected:
       aria-pressed={selected}
       onClick={onClick}
       className={cx(
-        'inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-all duration-200 active:scale-95',
+        'inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3.5 text-sm font-medium transition-colors duration-150',
         selected
           ? tone === 'rose'
             ? 'border-rose-500 bg-rose-500 text-white'
-            : 'border-lavender-500 bg-lavender-500 text-white'
-          : 'border-line bg-white/60 text-ink-soft hover:border-rose-300',
+            : 'border-ink bg-ink text-white'
+          : 'border-line bg-surface text-ink-soft hover:bg-cream-deep',
       )}
     >
       {selected && <Icon name="check" size={14} />}
@@ -123,20 +123,20 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
       <span className="mb-1.5 block text-sm font-medium text-ink-soft">{label}</span>
       {children}
       {hint && !error && <span className="mt-1 block text-xs text-muted">{hint}</span>}
-      {error && <span className="mt-1 block text-xs font-medium text-[#a3383f]">{error}</span>}
+      {error && <span className="mt-1 block text-xs font-medium text-danger">{error}</span>}
     </label>
   );
 }
 
 export function Notice({ tone = 'info', children, icon = 'info' }: { tone?: 'info' | 'warning' | 'error' | 'success'; children: ReactNode; icon?: IconName }) {
   const tones = {
-    info: 'bg-lavender-50 text-lavender-600 border-lavender-200',
-    warning: 'bg-amber-100 text-amber-700 border-[#ecd5ad]',
-    error: 'bg-rose-50 text-[#8a2e34] border-rose-200',
-    success: 'bg-sage-100 text-sage-600 border-[#cbdacb]',
+    info: 'bg-cream-deep text-ink-soft border-line',
+    warning: 'bg-amber-100 text-amber-700 border-amber-100',
+    error: 'bg-rose-50 text-danger-dark border-rose-100',
+    success: 'bg-sage-100 text-sage-600 border-sage-100',
   };
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={cx('flex gap-2.5 rounded-2xl border px-4 py-3 text-sm', tones[tone])}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={cx('flex gap-2.5 rounded-lg border px-4 py-3 text-sm', tones[tone])}>
       <Icon name={icon} size={18} className="mt-px shrink-0" />
       <div className="min-w-0">{children}</div>
     </div>
@@ -165,7 +165,7 @@ export function Modal({ open, onClose, title, children, footer }: { open: boolea
       className="m-0 mt-auto w-full max-w-none bg-transparent p-0 backdrop:bg-ink/30 backdrop:backdrop-blur-[2px] sm:m-auto sm:max-w-md"
     >
       {open && (
-        <div className="animate-sheet-up max-h-[90dvh] overflow-y-auto rounded-t-[1.75rem] bg-surface px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-ink sm:rounded-[1.75rem]">
+        <div className="animate-sheet-up max-h-[90dvh] overflow-y-auto rounded-t-2xl bg-surface px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-ink sm:rounded-2xl">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 id={`${title}-title`} className="text-xl font-semibold">
               {title}
@@ -233,8 +233,8 @@ export function RatingScale({ value, onChange, labels, name }: { value?: number;
               aria-label={`${name} ${n} of 5`}
               onClick={() => onChange(selected ? undefined : n)}
               className={cx(
-                'flex h-11 items-center justify-center rounded-2xl border text-sm font-semibold transition-all duration-200 active:scale-95',
-                selected ? 'border-lavender-500 bg-lavender-500 text-white' : 'border-line bg-white/60 text-ink-soft hover:border-lavender-300',
+                'flex h-11 items-center justify-center rounded-lg border text-sm font-semibold transition-colors duration-150',
+                selected ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink-soft hover:bg-cream-deep',
               )}
             >
               {n}
@@ -252,7 +252,7 @@ export function RatingScale({ value, onChange, labels, name }: { value?: number;
 
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-full bg-cream-deep p-1">
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg bg-cream-deep p-1">
       {options.map((o) => (
         <button
           key={o.value}
@@ -260,7 +260,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={cx('rounded-full px-3.5 py-1.5 text-sm font-medium transition-all', value === o.value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink')}
+          className={cx('rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors', value === o.value ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink')}
         >
           {o.label}
         </button>
@@ -272,7 +272,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
 export function EmptyState({ icon = 'moon', title, children, action }: { icon?: IconName; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-4 py-8 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-500">
         <Icon name={icon} size={22} />
       </div>
       <h3 className="text-lg font-semibold">{title}</h3>

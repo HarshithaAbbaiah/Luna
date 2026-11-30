@@ -18,18 +18,18 @@ function greeting(): string {
 }
 
 function StatCard({ icon, tone, label, value, detail, estimate, delay }: { icon: IconName; tone: 'rose' | 'lavender' | 'cream'; label: string; value: string; detail?: string; estimate?: boolean; delay: number }) {
-  const tones = { rose: 'bg-rose-100 text-rose-600', lavender: 'bg-lavender-100 text-lavender-600', cream: 'bg-cream-deep text-ink-soft' };
+  const tones = { rose: 'bg-rose-50 text-rose-500', lavender: 'bg-lavender-50 text-lavender-500', cream: 'bg-cream-deep text-ink-soft' };
   return (
     <article className="card animate-fade-up flex flex-col gap-3 p-4 sm:p-5" style={{ animationDelay: `${delay}ms` }}>
       <div className="flex items-center justify-between gap-2">
-        <span className={cx('flex h-9 w-9 items-center justify-center rounded-full', tones[tone])}>
+        <span className={cx('flex h-9 w-9 items-center justify-center rounded-lg', tones[tone])}>
           <Icon name={icon} size={18} />
         </span>
         {estimate && <EstimateTag />}
       </div>
       <div>
         <p className="text-xs font-medium text-muted">{label}</p>
-        <p className="mt-0.5 font-display text-xl leading-snug font-semibold text-ink sm:text-2xl">{value}</p>
+        <p className="mt-0.5 text-xl leading-snug font-semibold tracking-tight text-ink sm:text-2xl">{value}</p>
         {detail && <p className="mt-0.5 text-xs text-muted">{detail}</p>}
       </div>
     </article>
@@ -78,11 +78,11 @@ export function Home() {
       <>
         <PageHeader title={`${greeting()}.`} subtitle={formatLong(today)} />
         <Card className="animate-fade-up overflow-hidden !p-0">
-          <div className="bg-gradient-to-br from-rose-100 via-cream to-lavender-100 px-6 py-10 text-center sm:px-10">
-            <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface text-rose-500 shadow-sm">
-              <Icon name="moon" size={30} />
+          <div className="px-6 py-10 text-center sm:px-10">
+            <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-rose-500 text-white">
+              <Icon name="moon" size={26} />
             </span>
-            <h2 className="text-3xl font-semibold">Welcome to Luna</h2>
+            <h2 className="text-2xl font-semibold">Welcome to Luna</h2>
             <p className="mx-auto mt-2 max-w-md text-ink-soft">
               A calm, private space to understand your cycle. Start by logging when your last period began – Luna learns your rhythm from there.
             </p>
@@ -95,7 +95,7 @@ export function Home() {
               </Button>
             </div>
           </div>
-          <div className="flex items-center justify-center gap-2 px-6 py-4 text-sm text-muted">
+          <div className="flex items-center justify-center gap-2 border-t border-line px-6 py-4 text-sm text-muted">
             <Icon name="shield" size={16} /> Everything stays on this device. No account, no tracking.
           </div>
         </Card>
@@ -123,7 +123,7 @@ export function Home() {
             sublabel={ringSub}
           />
           <p className="max-w-sm text-center text-sm text-ink-soft">{info.description}</p>
-          <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:justify-center">
+          <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:justify-center">
             {status.ongoingPeriod ? (
               <Button size="lg" icon="check" disabled={busy} onClick={() => void run(() => endOngoingPeriod(), 'Period end saved')}>
                 My period ended today
@@ -255,19 +255,19 @@ export function Home() {
             </div>
             {todayLog ? (
               <div className="mt-3 flex flex-wrap gap-1.5 text-sm">
-                {todayLog.flow && <span className="rounded-full bg-rose-100 px-3 py-1 text-rose-700">{FLOW_LABELS[todayLog.flow]} flow</span>}
+                {todayLog.flow && <span className="rounded-md bg-rose-50 px-2.5 py-1 text-rose-700">{FLOW_LABELS[todayLog.flow]} flow</span>}
                 {todayLog.moods.map((m) => (
-                  <span key={m} className="inline-flex items-center gap-1.5 rounded-full bg-lavender-100 px-3 py-1 text-lavender-600">
+                  <span key={m} className="inline-flex items-center gap-1.5 rounded-md bg-cream-deep px-2.5 py-1 text-ink-soft">
                     <Icon name={MOOD_ICON[m]} size={16} /> {MOOD_LABELS[m]}
                   </span>
                 ))}
                 {todayLog.symptoms.map((s) => (
-                  <span key={s} className="rounded-full bg-cream-deep px-3 py-1 text-ink-soft">
+                  <span key={s} className="rounded-md bg-cream-deep px-2.5 py-1 text-ink-soft">
                     {SYMPTOM_LABELS[s]}
                   </span>
                 ))}
-                {todayLog.energy && <span className="rounded-full bg-cream-deep px-3 py-1 text-ink-soft">Energy {todayLog.energy}/5</span>}
-                {todayLog.sleep && <span className="rounded-full bg-cream-deep px-3 py-1 text-ink-soft">Sleep {todayLog.sleep}/5</span>}
+                {todayLog.energy && <span className="rounded-md bg-cream-deep px-2.5 py-1 text-ink-soft">Energy {todayLog.energy}/5</span>}
+                {todayLog.sleep && <span className="rounded-md bg-cream-deep px-2.5 py-1 text-ink-soft">Sleep {todayLog.sleep}/5</span>}
               </div>
             ) : (
               <p className="mt-2 text-sm text-muted">Logging symptoms and mood helps you spot patterns over time.</p>

@@ -10,10 +10,14 @@ import { Icon } from '../components/Icon';
 import { useData } from '../state/DataContext';
 import { navigate } from '../state/router';
 
-const ROSE = '#b46472';
-const LAVENDER = '#8a73b8';
-const EXCLUDED = '#d9cbc4';
-const AXIS = { fontSize: 12, fill: '#8f7a7e' };
+// Chart colours (validated against white): accent rose for periods, indigo for cycle/mood data.
+const ROSE = '#c2185b';
+const LAVENDER = '#5b5fc7';
+const EXCLUDED = '#d6d3d4';
+const GRID = '#eeeced';
+const AXIS_LINE = '#e6e3e4';
+const LABEL = '#4a4346';
+const AXIS = { fontSize: 12, fill: '#6f686b' };
 
 const REGULARITY: Record<Regularity, { label: string; text: string; tone: string }> = {
   regular: { label: 'Regular', text: 'Your cycle lengths vary by 7 days or less.', tone: 'bg-sage-100 text-sage-600' },
@@ -26,7 +30,7 @@ function Tile({ label, value, detail, children }: { label: string; value: ReactN
   return (
     <div className="card p-4 sm:p-5">
       <p className="text-xs font-medium text-muted">{label}</p>
-      <p className="mt-1 font-display text-2xl font-semibold text-ink sm:text-3xl">{value}</p>
+      <p className="mt-1 text-2xl tracking-tight font-semibold text-ink sm:text-3xl">{value}</p>
       {detail && <p className="mt-0.5 text-xs text-muted">{detail}</p>}
       {children}
     </div>
@@ -137,11 +141,11 @@ export function Insights() {
               <div className="h-64" role="img" aria-label="Bar chart of cycle lengths in days">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={cycleRows} margin={{ top: 20, right: 8, left: -20, bottom: 0 }} barCategoryGap="28%">
-                    <CartesianGrid vertical={false} stroke="#efe4dc" />
-                    <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: '#eadcd2' }} interval="preserveStartEnd" />
+                    <CartesianGrid vertical={false} stroke={GRID} />
+                    <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: AXIS_LINE }} interval="preserveStartEnd" />
                     <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} domain={[0, (max: number) => Math.max(35, max + 3)]} />
                     <Tooltip
-                      cursor={{ fill: 'rgba(180,100,114,0.07)' }}
+                      cursor={{ fill: 'rgba(31,26,28,0.04)' }}
                       content={
                         <ChartTooltip
                           render={(r) => (
@@ -157,16 +161,16 @@ export function Insights() {
                     {stats.averageCycleLength && (
                       <ReferenceLine
                         y={stats.averageCycleLength}
-                        stroke="#6e5a5e"
+                        stroke={LABEL}
                         strokeDasharray="4 4"
-                        label={{ value: `avg ${stats.averageCycleLength}`, position: 'insideTopRight', fill: '#6e5a5e', fontSize: 11 }}
+                        label={{ value: `avg ${stats.averageCycleLength}`, position: 'insideTopRight', fill: LABEL, fontSize: 11 }}
                       />
                     )}
                     <Bar dataKey="length" radius={[4, 4, 0, 0]} maxBarSize={36}>
                       {cycleRows.map((r) => (
                         <Cell key={r.key} fill={r.included ? LAVENDER : EXCLUDED} />
                       ))}
-                      {cycleRows.length <= 8 && <LabelList dataKey="length" position="top" style={{ fontSize: 11, fill: '#6e5a5e' }} />}
+                      {cycleRows.length <= 8 && <LabelList dataKey="length" position="top" style={{ fontSize: 11, fill: LABEL }} />}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
@@ -184,15 +188,15 @@ export function Insights() {
             <div className="h-56" role="img" aria-label="Bar chart of period durations in days">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={periodRows} margin={{ top: 20, right: 8, left: -20, bottom: 0 }} barCategoryGap="28%">
-                  <CartesianGrid vertical={false} stroke="#efe4dc" />
-                  <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: '#eadcd2' }} interval="preserveStartEnd" />
+                  <CartesianGrid vertical={false} stroke={GRID} />
+                  <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: AXIS_LINE }} interval="preserveStartEnd" />
                   <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} domain={[0, (max: number) => Math.max(7, max + 1)]} />
                   <Tooltip
-                    cursor={{ fill: 'rgba(180,100,114,0.07)' }}
+                    cursor={{ fill: 'rgba(31,26,28,0.04)' }}
                     content={<ChartTooltip render={(r) => <p><span className="font-semibold">{String(r.label)}</span> · {String(r.period)} days</p>} />}
                   />
                   <Bar dataKey="period" fill={ROSE} radius={[4, 4, 0, 0]} maxBarSize={32}>
-                    {periodRows.length <= 8 && <LabelList dataKey="period" position="top" style={{ fontSize: 11, fill: '#6e5a5e' }} />}
+                    {periodRows.length <= 8 && <LabelList dataKey="period" position="top" style={{ fontSize: 11, fill: LABEL }} />}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -258,7 +262,7 @@ export function Insights() {
                 <th className="px-1 py-2 text-right font-medium">Days logged</th>
                 <th className="px-1 py-2 text-right font-medium">Avg energy</th>
                 <th className="px-1 py-2 text-right font-medium">Avg sleep</th>
-                <th className="px-1 py-2 font-medium">Top symptom</th>
+                <th className="py-2 pr-1 pl-6 font-medium">Top symptom</th>
                 <th className="px-1 py-2 font-medium">Top mood</th>
               </tr>
             </thead>
@@ -270,7 +274,7 @@ export function Insights() {
                   <td className="px-1 py-2.5 text-right tabular-nums">{m.daysLogged || '—'}</td>
                   <td className="px-1 py-2.5 text-right tabular-nums">{m.avgEnergy ? `${m.avgEnergy}/5` : '—'}</td>
                   <td className="px-1 py-2.5 text-right tabular-nums">{m.avgSleep ? `${m.avgSleep}/5` : '—'}</td>
-                  <td className="px-1 py-2.5">{m.topSymptom ? SYMPTOM_LABELS[m.topSymptom] : '—'}</td>
+                  <td className="py-2.5 pr-1 pl-6">{m.topSymptom ? SYMPTOM_LABELS[m.topSymptom] : '—'}</td>
                   <td className="px-1 py-2.5">
                     {m.topMood ? (
                       <span className="inline-flex items-center gap-1.5">
@@ -297,10 +301,10 @@ function HorizontalBars({ data, color, label }: { data: { name: string; count: n
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ top: 0, right: 32, left: 0, bottom: 0 }} barCategoryGap="30%">
           <XAxis type="number" hide allowDecimals={false} />
-          <YAxis type="category" dataKey="name" width={130} tick={{ ...AXIS, fill: '#6e5a5e' }} tickLine={false} axisLine={false} />
-          <Tooltip cursor={{ fill: 'rgba(180,100,114,0.07)' }} content={<ChartTooltip render={(r) => <p><span className="font-semibold">{String(r.name)}</span> · {String(r.count)} days</p>} />} />
+          <YAxis type="category" dataKey="name" width={130} tick={{ ...AXIS, fill: LABEL }} tickLine={false} axisLine={false} />
+          <Tooltip cursor={{ fill: 'rgba(31,26,28,0.04)' }} content={<ChartTooltip render={(r) => <p><span className="font-semibold">{String(r.name)}</span> · {String(r.count)} days</p>} />} />
           <Bar dataKey="count" fill={color} radius={[0, 4, 4, 0]} maxBarSize={20}>
-            <LabelList dataKey="count" position="right" style={{ fontSize: 11, fill: '#6e5a5e' }} />
+            <LabelList dataKey="count" position="right" style={{ fontSize: 11, fill: LABEL }} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

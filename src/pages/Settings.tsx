@@ -23,7 +23,7 @@ function Section({ icon, title, description, children }: { icon: IconName; title
   return (
     <Card className="animate-fade-up">
       <div className="mb-2 flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cream-deep text-ink-soft">
           <Icon name={icon} size={19} />
         </span>
         <div>

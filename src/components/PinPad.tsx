@@ -46,13 +46,13 @@ export function PinPad({
   });
 
   const slots = length ?? Math.max(4, pin.length);
-  const key = 'flex h-16 w-16 items-center justify-center rounded-full text-2xl font-medium text-ink transition-all duration-150 active:scale-90 active:bg-rose-100 hover:bg-cream-deep disabled:opacity-40 sm:h-[4.5rem] sm:w-[4.5rem]';
+  const key = 'flex h-16 w-16 items-center justify-center rounded-full border border-line text-2xl font-medium text-ink transition-colors duration-150 active:bg-cream-deep hover:bg-cream-deep disabled:opacity-40 sm:h-[4.5rem] sm:w-[4.5rem]';
 
   return (
     <div className="flex flex-col items-center">
       <div className={cx('mb-8 flex h-4 gap-3.5', error && 'animate-shake')} aria-live="polite" aria-label={`${pin.length} digits entered`}>
         {Array.from({ length: slots }, (_, i) => (
-          <span key={i} className={cx('h-3.5 w-3.5 rounded-full border-2 transition-all duration-150', i < pin.length ? (error ? 'border-[#a3383f] bg-[#a3383f]' : 'scale-110 border-rose-500 bg-rose-500') : 'border-rose-300')} />
+          <span key={i} className={cx('h-3.5 w-3.5 rounded-full border-2 transition-all duration-150', i < pin.length ? (error ? 'border-danger bg-danger' : 'scale-110 border-ink bg-ink') : 'border-line')} />
         ))}
       </div>
       <div className="grid grid-cols-3 gap-x-6 gap-y-3">

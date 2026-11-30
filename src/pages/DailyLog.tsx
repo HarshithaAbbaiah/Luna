@@ -101,7 +101,7 @@ export function DailyLog({ date: routeDate }: { date?: string }) {
     <>
       <PageHeader title="Daily log" subtitle="Track how your body and mind feel each day." />
 
-      <div className="mb-5 flex items-center justify-between gap-2 rounded-full border border-line bg-surface p-1.5 shadow-[var(--shadow-soft)] sm:max-w-md">
+      <div className="mb-5 flex items-center justify-between gap-2 rounded-xl border border-line bg-surface p-1.5 sm:max-w-md">
         <IconButton icon="chevronLeft" label="Previous day" onClick={() => goTo(addDays(date, -1))} />
         <label className="relative flex flex-1 cursor-pointer flex-col items-center">
           <span className="text-[15px] font-semibold text-ink">{date === today ? 'Today' : date === addDays(today, -1) ? 'Yesterday' : formatDate(date, { weekday: 'long' })}</span>
@@ -133,8 +133,8 @@ export function DailyLog({ date: routeDate }: { date?: string }) {
                   aria-checked={selected}
                   onClick={() => set({ flow: selected ? undefined : f })}
                   className={cx(
-                    'flex flex-col items-center gap-1.5 rounded-2xl border px-1 py-3 text-xs font-semibold transition-all duration-200 active:scale-95 sm:text-sm',
-                    selected ? 'border-rose-500 bg-rose-500 text-white' : 'border-line bg-white/60 text-ink-soft hover:border-rose-300',
+                    'flex flex-col items-center gap-1.5 rounded-lg border px-1 py-3 text-xs font-semibold transition-colors duration-150 sm:text-sm',
+                    selected ? 'border-rose-500 bg-rose-500 text-white' : 'border-line bg-surface text-ink-soft hover:bg-cream-deep',
                   )}
                 >
                   <span className="flex h-5 items-end gap-0.5" aria-hidden="true">
@@ -199,7 +199,7 @@ export function DailyLog({ date: routeDate }: { date?: string }) {
         </Card>
 
         <Card className="lg:col-span-2">
-          <label htmlFor="notes" className="mb-3 block text-lg font-semibold font-display">
+          <label htmlFor="notes" className="mb-3 block text-lg font-semibold">
             Notes
           </label>
           <textarea
@@ -218,7 +218,7 @@ export function DailyLog({ date: routeDate }: { date?: string }) {
       </div>
 
       <div className="sticky bottom-24 z-20 mt-6 flex items-center justify-end gap-2 lg:bottom-6">
-        <div className="flex items-center gap-2 rounded-full border border-line bg-surface/95 p-1.5 shadow-[var(--shadow-lift)] backdrop-blur">
+        <div className="flex items-center gap-2 rounded-xl border border-line bg-surface/95 p-1.5 shadow-[var(--shadow-lift)] backdrop-blur">
           {existing && (
             <Button variant="ghost" icon="trash" onClick={() => setConfirmClear(true)}>
               Clear

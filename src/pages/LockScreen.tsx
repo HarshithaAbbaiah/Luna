@@ -54,11 +54,11 @@ export function LockScreen({ pin, onUnlock, onReset }: { pin: PinSettings; onUnl
   };
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-gradient-to-b from-rose-50 via-cream to-lavender-50 px-6 py-10">
-      <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-surface text-rose-500 shadow-sm">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-surface px-6 py-10">
+      <span className="mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-rose-500">
         <Icon name="lock" size={24} />
       </span>
-      <h1 className="text-3xl font-semibold">Welcome back</h1>
+      <h1 className="text-2xl font-semibold">Welcome back</h1>
       <p className="mt-1 mb-10 text-sm text-muted" aria-live="polite">
         {locked ? `Too many attempts. Try again in ${Math.ceil((failures.until - now) / 1000)}s.` : 'Enter your PIN to open Luna'}
       </p>

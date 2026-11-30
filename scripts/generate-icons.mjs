@@ -41,9 +41,10 @@ function png(size, rgba) {
 }
 
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-const ROSE = hex('#d99aa4');
-const LAV = hex('#ab98d2');
-const CREAM = hex('#fff8f1');
+// Clean Minimal: solid deep-rose background, white moon.
+const ROSE = hex('#c2185b');
+const LAV = hex('#c2185b');
+const CREAM = hex('#ffffff');
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
 /**
@@ -119,10 +120,9 @@ for (const [name, buf] of Object.entries(files)) {
 writeFileSync(
   join(root, 'favicon.svg'),
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d99aa4"/><stop offset="1" stop-color="#ab98d2"/></linearGradient>
-  <mask id="m"><rect width="64" height="64" fill="#fff"/><circle cx="41.2" cy="25.9" r="16.5" fill="#000"/></mask></defs>
-  <rect width="64" height="64" rx="14" fill="url(#g)"/>
-  <circle cx="32" cy="32" r="19.2" fill="#fff8f1" mask="url(#m)"/>
+  <defs><mask id="m"><rect width="64" height="64" fill="#fff"/><circle cx="41.2" cy="25.9" r="16.5" fill="#000"/></mask></defs>
+  <rect width="64" height="64" rx="14" fill="#c2185b"/>
+  <circle cx="32" cy="32" r="19.2" fill="#ffffff" mask="url(#m)"/>
 </svg>
 `,
 );

@@ -64,7 +64,7 @@ export function PeriodEditor({ open, onClose, entry, defaultStart }: { open: boo
         footer={
           <>
             {entry && (
-              <Button variant="ghost" icon="trash" className="mr-auto text-[#a3383f]" onClick={() => setConfirmDelete(true)}>
+              <Button variant="ghost" icon="trash" className="mr-auto text-danger" onClick={() => setConfirmDelete(true)}>
                 Delete
               </Button>
             )}

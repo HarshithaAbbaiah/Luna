@@ -27,8 +27,8 @@ export function BackupReminder() {
   };
 
   return (
-    <section aria-labelledby="backup-reminder-title" className="animate-fade-up mb-5 flex flex-col gap-4 rounded-[var(--radius-card)] border border-lavender-200 bg-lavender-50 p-5 sm:flex-row sm:items-center">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-lavender-600 shadow-sm">
+    <section aria-labelledby="backup-reminder-title" className="card animate-fade-up mb-5 flex flex-col gap-4 border-l-4 border-l-rose-500 p-5 sm:flex-row sm:items-center">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-500">
         <Icon name="download" size={20} />
       </span>
       <div className="min-w-0 flex-1">

@@ -19,7 +19,7 @@ const Insights = lazy(() => import('./pages/Insights').then((m) => ({ default: m
 function Splash() {
   return (
     <div className="flex min-h-dvh items-center justify-center" aria-label="Loading Luna">
-      <span className="flex h-14 w-14 animate-pulse items-center justify-center rounded-full bg-gradient-to-br from-rose-300 to-lavender-300 text-white">
+      <span className="flex h-14 w-14 animate-pulse items-center justify-center rounded-full bg-rose-500 text-white">
         <Icon name="moon" size={26} />
       </span>
     </div>
